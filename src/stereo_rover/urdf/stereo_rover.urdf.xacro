@@ -1,0 +1,388 @@
+<?xml version="1.0"?>
+<robot name="stereo_rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find stereo_rover)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find stereo_rover)/urdf/macros.xacro"/>
+
+  <xacro:property name="chassis_l"    value="0.600"/>
+  <xacro:property name="chassis_w"    value="0.450"/>
+  <xacro:property name="chassis_h"    value="0.180"/>
+  <xacro:property name="chassis_mass" value="4.500"/>
+  
+  <xacro:property name="wheel_radius" value="0.060"/>
+  <xacro:property name="wheel_width"  value="0.060"/>
+  <xacro:property name="wheel_mass"   value="0.400"/>
+  <xacro:property name="wheel_sep"    value="0.380"/>
+  <xacro:property name="caster_radius" value="0.060"/> 
+
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius + chassis_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_l} ${chassis_w} ${chassis_h}"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_l} ${chassis_w} ${chassis_h}"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertia m="${chassis_mass}"
+      x="${chassis_l}" y="${chassis_w}" z="${chassis_h}"/>
+  </link>
+
+  <link name="top_plate_link">
+    <visual>
+      <geometry>
+        <box size="${chassis_l*0.90} ${chassis_w*0.90} 0.006"/>
+      </geometry>
+      <material name="dark_blue"/>
+    </visual>
+  </link>
+  
+  <joint name="top_plate_joint" type="fixed">
+    <parent link="base_link"/><child link="top_plate_link"/>
+    <origin xyz="0 0 ${chassis_h/2+0.003}"/>
+  </joint>
+
+  <xacro:drive_wheel
+    name="left_wheel"
+    parent="base_link"
+    x="0"
+    y="${ wheel_sep/2}"
+    z="${-chassis_h/2}"/>
+
+  <xacro:drive_wheel
+    name="right_wheel"
+    parent="base_link"
+    x="0"
+    y="${-wheel_sep/2}"
+    z="${-chassis_h/2}"/>
+
+  <xacro:caster_wheel
+    name="caster_front"
+    parent="base_link"
+    x="${ chassis_l/2 - caster_radius*2}"
+    y="0"
+    z="${-chassis_h/2}"/>
+
+  <xacro:caster_wheel
+    name="caster_back"
+    parent="base_link"
+    x="${-chassis_l/2 + caster_radius*2}"
+    y="0"
+    z="${-chassis_h/2}"/>
+
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.038" length="0.042"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.038" length="0.042"/></geometry>
+    </collision>
+    <xacro:cyl_inertia m="0.15" r="0.038" h="0.042"/>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="lidar_link"/>
+    <origin xyz="0 0 ${chassis_h/2 + 0.042/2 + 0.002}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="stereo_rod_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.008" length="0.040"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.008" length="0.040"/></geometry>
+    </collision>
+    <xacro:cyl_inertia m="0.02" r="0.008" h="0.040"/>
+  </link>
+
+  <joint name="stereo_rod_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="stereo_rod_link"/>
+    <origin xyz="${chassis_l/2 - 0.020} 0 ${chassis_h/2 + 0.020}" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:property name="cam_box_l"  value="0.050"/> 
+  <xacro:property name="cam_box_w"  value="0.150"/> 
+  <xacro:property name="cam_box_h"  value="0.045"/> 
+  <xacro:property name="baseline"   value="0.0791"/> 
+  
+  <link name="stereo_box_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${cam_box_l} ${cam_box_w} ${cam_box_h}"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${cam_box_l} ${cam_box_w} ${cam_box_h}"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertia m="0.08" x="${cam_box_l}" y="${cam_box_w}" z="${cam_box_h}"/>
+  </link>
+
+  <joint name="stereo_box_joint" type="fixed">
+    <parent link="stereo_rod_link"/>
+    <child  link="stereo_box_link"/>
+    <origin xyz="0 0 ${0.020 + cam_box_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="cam_left_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.027 0.027 0.016"/></geometry>
+      <material name="green"/>
+    </visual>
+    <collision><geometry><box size="0.027 0.027 0.016"/></geometry></collision>
+    <inertial>
+      <mass value="0.010"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="cam_left_joint" type="fixed">
+    <parent link="stereo_box_link"/>
+    <child  link="cam_left_link"/>
+    <origin xyz="${cam_box_l/2 - 0.010} ${ baseline/2} ${0}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="cam_left_optical_link"/>
+  <joint name="cam_left_optical_joint" type="fixed">
+    <parent link="cam_left_link"/>
+    <child  link="cam_left_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <link name="cam_right_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.027 0.027 0.016"/></geometry>
+      <material name="green"/>
+    </visual>
+    <collision><geometry><box size="0.027 0.027 0.016"/></geometry></collision>
+    <inertial>
+      <mass value="0.010"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="cam_right_joint" type="fixed">
+    <parent link="stereo_box_link"/>
+    <child  link="cam_right_link"/>
+    <origin xyz="${cam_box_l/2 - 0.010} ${-baseline/2} ${0}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="cam_right_optical_link"/>
+  <joint name="cam_right_optical_joint" type="fixed">
+    <parent link="cam_right_link"/>
+    <child  link="cam_right_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <link name="imu_link">
+    <visual>
+      <geometry><box size="0.020 0.020 0.004"/></geometry>
+      <material name="yellow"/>
+    </visual>
+    <inertial>
+      <mass value="0.005"/>
+      <inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/>
+    </inertial>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/><child link="imu_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros>
+       <remapping>cmd_vel:=/stereo_rover/cmd_vel</remapping>
+       <remapping>odom:=/stereo_rover/odom</remapping>
+      </ros>
+      
+      <legacy_mode>false</legacy_mode>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.380</wheel_separation>
+      <wheel_diameter>0.120</wheel_diameter>
+      <max_wheel_torque>20.0</max_wheel_torque>
+      <max_wheel_acceleration>2.0</max_wheel_acceleration>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>true</publish_wheel_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <update_rate>50</update_rate>
+      <odometry_source>1</odometry_source>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor type="ray" name="lidar_sensor">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle> 3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.20</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="lidar_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/stereo_rover</namespace>
+          <remapping>~/out:=/stereo_rover/scan</remapping>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+    <material>Gazebo/Black</material>
+  </gazebo>
+
+  <gazebo reference="cam_left_optical_link">
+    <sensor type="camera" name="stereo_left_sensor">
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <camera name="left">
+        <horizontal_fov>1.1519</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.10</near><far>20.0</far></clip>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.004</stddev></noise>
+        <distortion>
+          <k1>0.0</k1><k2>0.0</k2><k3>0.0</k3>
+          <p1>0.0</p1><p2>0.0</p2>
+          <center>0.5 0.5</center>
+        </distortion>
+      </camera>
+      <plugin name="cam_left_plugin" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/stereo_rover/stereo_camera</namespace>
+          <remapping>image_raw:=left/image_raw</remapping>
+          <remapping>camera_info:=left/camera_info</remapping>
+        </ros>
+        <camera_name>stereo_left</camera_name>
+        <frame_name>cam_left_optical_link</frame_name>
+        <hack_baseline>0.0</hack_baseline>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="cam_right_optical_link">
+    <sensor type="camera" name="stereo_right_sensor">
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <camera name="right">
+        <horizontal_fov>1.1519</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.10</near><far>20.0</far></clip>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.004</stddev></noise>
+        <distortion>
+          <k1>0.0</k1><k2>0.0</k2><k3>0.0</k3>
+          <p1>0.0</p1><p2>0.0</p2>
+          <center>0.5 0.5</center>
+        </distortion>
+      </camera>
+      <plugin name="cam_right_plugin" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/stereo_rover/stereo_camera</namespace>
+          <remapping>image_raw:=right/image_raw</remapping>
+          <remapping>camera_info:=right/camera_info</remapping>
+        </ros>
+        <camera_name>stereo_right</camera_name>
+        <frame_name>cam_right_optical_link</frame_name>
+        <hack_baseline>0.0791</hack_baseline>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/stereo_rover</namespace>
+          <remapping>~/out:=imu/data</remapping>
+        </ros>
+        <frame_name>imu_link</frame_name>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="base_link">         <material>Gazebo/Blue</material></gazebo>
+  <gazebo reference="top_plate_link">    <material>Gazebo/DarkBlue</material></gazebo>
+  <gazebo reference="stereo_rod_link">   <material>Gazebo/Grey</material></gazebo>
+  <gazebo reference="stereo_box_link">   <material>Gazebo/DarkGrey</material></gazebo>
+  <gazebo reference="cam_left_link">     <material>Gazebo/Green</material></gazebo>
+  <gazebo reference="cam_right_link">    <material>Gazebo/Green</material></gazebo>
+  <gazebo reference="imu_link">          <material>Gazebo/Yellow</material></gazebo>
+
+  <link name="stereo_camera_optical_link"/>
+  
+  <joint name="stereo_camera_optical_joint" type="fixed">
+    <parent link="stereo_box_link"/>
+    <child link="stereo_camera_optical_link"/>
+    <origin xyz="0.05 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
+  <gazebo reference="stereo_camera_optical_link">
+    <sensor type="depth" name="stereo_camera_depth">
+      <update_rate>5</update_rate>
+      <camera>
+        <horizontal_fov>1.1519</horizontal_fov>
+        <image>
+          <width>320</width>
+          <height>240</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.10</near>
+          <far>10.0</far>
+        </clip>
+      </camera>
+      <plugin name="stereo_camera_depth_plugin" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/stereo_rover/stereo_camera</namespace>
+        </ros>
+        <camera_name>depth_cam</camera_name>
+        <frame_name>stereo_camera_optical_link</frame_name>
+        <hack_baseline>0.0791</hack_baseline>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+</robot>

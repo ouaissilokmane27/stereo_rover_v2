@@ -1,0 +1,236 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="aws_warehouse">
+
+    <!-- ══════════════════════════════════════════════════════════════
+         AWS Small Warehouse — Style
+         Inspiré de aws-robomaker-small-warehouse-world
+         Compatible Gazebo Classic 11 + ROS2 Humble
+    ══════════════════════════════════════════════════════════════ -->
+
+    <!-- ── Éclairage ──────────────────────────────────────────────── -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>-0.3 0.1 -0.9</direction>
+    </light>
+
+    <light name="ceiling_spot_1" type="point">
+      <pose>5 5 4 0 0 0</pose>
+      <diffuse>0.6 0.6 0.5 1</diffuse>
+      <attenuation><range>30</range><constant>0.1</constant><linear>0.01</linear><quadratic>0.001</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <light name="ceiling_spot_2" type="point">
+      <pose>-5 -5 4 0 0 0</pose>
+      <diffuse>0.6 0.6 0.5 1</diffuse>
+      <attenuation><range>30</range><constant>0.1</constant><linear>0.01</linear><quadratic>0.001</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <!-- ── Sol béton ──────────────────────────────────────────────── -->
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="c">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <cast_shadows>false</cast_shadows>
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Concrete</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         MURS PÉRIMÈTRE (hauteur 3m)
+    ══════════════════════════════════════════════════════════════ -->
+    <model name="wall_north"><static>true</static><pose>15 0 1.5 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.15 30 3</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.15 30 3</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual></link>
+    </model>
+    <model name="wall_south"><static>true</static><pose>-15 0 1.5 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.15 30 3</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.15 30 3</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual></link>
+    </model>
+    <model name="wall_east"><static>true</static><pose>0 15 1.5 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>30 0.15 3</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>30 0.15 3</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual></link>
+    </model>
+    <model name="wall_west"><static>true</static><pose>0 -15 1.5 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>30 0.15 3</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>30 0.15 3</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual></link>
+    </model>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         ÉTAGÈRES — 3 rangées × 4 (couloirs ~2m entre)
+    ══════════════════════════════════════════════════════════════ -->
+    <!-- Rangée A (x=8) -->
+    <model name="shelf_A1"><static>true</static><pose>8 -9 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="shelf_A2"><static>true</static><pose>8 -3 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="shelf_A3"><static>true</static><pose>8 3 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="shelf_A4"><static>true</static><pose>8 9 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+
+    <!-- Rangée B (x=2) -->
+    <model name="shelf_B1"><static>true</static><pose>2 -9 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="shelf_B2"><static>true</static><pose>2 -3 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="shelf_B3"><static>true</static><pose>2 3 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="shelf_B4"><static>true</static><pose>2 9 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+
+    <!-- Rangée C (x=-4) -->
+    <model name="shelf_C1"><static>true</static><pose>-4 -9 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="shelf_C2"><static>true</static><pose>-4 -3 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="shelf_C3"><static>true</static><pose>-4 3 1 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>0.5 4 2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 4 2</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         OBSTACLES SOL
+    ══════════════════════════════════════════════════════════════ -->
+    <model name="pallet_1"><static>true</static><pose>5 -6 0.075 0 0 0.3</pose>
+      <link name="l"><collision name="c"><geometry><box><size>1.2 0.8 0.15</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>1.2 0.8 0.15</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="pallet_2"><static>true</static><pose>-1 6 0.075 0 0 -0.5</pose>
+      <link name="l"><collision name="c"><geometry><box><size>1.2 0.8 0.15</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>1.2 0.8 0.15</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="pallet_3"><static>true</static><pose>-8 -2 0.075 0 0 1.2</pose>
+      <link name="l"><collision name="c"><geometry><box><size>1.2 0.8 0.15</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>1.2 0.8 0.15</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+    <model name="pallet_4"><static>true</static><pose>11 0 0.075 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><box><size>1.2 0.8 0.15</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>1.2 0.8 0.15</size></box></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual></link>
+    </model>
+
+    <model name="barrel_red"><static>true</static><pose>11 6 0.4 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><cylinder><radius>0.25</radius><length>0.8</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.25</radius><length>0.8</length></cylinder></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual></link>
+    </model>
+    <model name="barrel_green"><static>true</static><pose>-9 8 0.4 0 0 0</pose>
+      <link name="l"><collision name="c"><geometry><cylinder><radius>0.25</radius><length>0.8</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.25</radius><length>0.8</length></cylinder></geometry>
+      <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Green</name></script></material></visual></link>
+    </model>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         MARQUAGES AU SOL — Lignes jaunes pour suivi de ligne
+    ══════════════════════════════════════════════════════════════ -->
+    <!-- Ligne droite centrale 10m (sur X, y=0) -->
+    <model name="line_straight"><static>true</static><pose>0 0 0.001 0 0 0</pose>
+      <link name="l">
+        <visual name="v"><geometry><box><size>10 0.10 0.002</size></box></geometry>
+        <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+        <collision name="c"><geometry><box><size>10 0.10 0.002</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <!-- Ligne en L — branche horizontale -->
+    <model name="line_L_h"><static>true</static><pose>-8 -8 0.001 0 0 0</pose>
+      <link name="l">
+        <visual name="v"><geometry><box><size>6 0.10 0.002</size></box></geometry>
+        <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+        <collision name="c"><geometry><box><size>6 0.10 0.002</size></box></geometry></collision>
+      </link>
+    </model>
+    <!-- Ligne en L — branche verticale -->
+    <model name="line_L_v"><static>true</static><pose>-5 -5 0.001 0 0 0</pose>
+      <link name="l">
+        <visual name="v"><geometry><box><size>0.10 6 0.002</size></box></geometry>
+        <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+        <collision name="c"><geometry><box><size>0.10 6 0.002</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <!-- Ligne circulaire approx (arc avec segments) -->
+    <model name="line_curve_1"><static>true</static><pose>-10 5 0.001 0 0 0.4</pose>
+      <link name="l">
+        <visual name="v"><geometry><box><size>3 0.10 0.002</size></box></geometry>
+        <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+    <model name="line_curve_2"><static>true</static><pose>-8.5 6.5 0.001 0 0 0.8</pose>
+      <link name="l">
+        <visual name="v"><geometry><box><size>3 0.10 0.002</size></box></geometry>
+        <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         PHYSIQUE
+    ══════════════════════════════════════════════════════════════ -->
+    <physics type="ode">
+      <real_time_update_rate>500</real_time_update_rate>
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <ode>
+        <solver><type>quick</type><iters>100</iters><sor>1.3</sor></solver>
+        <constraints>
+          <cfm>0.00001</cfm><erp>0.2</erp>
+          <contact_max_correcting_vel>2000</contact_max_correcting_vel>
+          <contact_surface_layer>0.01</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+  </world>
+</sdf>

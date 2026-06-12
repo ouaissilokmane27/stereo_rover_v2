@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd"
+  schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>stereo_rover</name>
+  <version>5.0.0</version>
+  <description>
+    Robot différentiel 100% stéréovision ESP32-CAM (baseline 79.1mm).
+    PAS de LiDAR — scan généré depuis depth stéréo.
+    V-SLAM RTAB-Map + Nav2 + ros2_control.
+    ROS2 Humble + Gazebo Classic.
+  </description>
+  <maintainer email="lokman.hakim@robot.local">Lokman Hakim</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- URDF / Robot description -->
+  <depend>xacro</depend>
+  <depend>robot_state_publisher</depend>
+  <depend>joint_state_publisher</depend>
+
+  <!-- Simulation Gazebo -->
+  <depend>gazebo_ros</depend>
+  <depend>gazebo_ros_pkgs</depend>
+  <depend>gazebo_plugins</depend>
+
+  <!-- ros2_control -->
+  <depend>gazebo_ros2_control</depend>
+  <depend>ros2_control</depend>
+  <depend>ros2_controllers</depend>
+  <depend>diff_drive_controller</depend>
+  <depend>joint_state_broadcaster</depend>
+
+  <!-- Navigation -->
+  <depend>nav2_bringup</depend>
+  <depend>nav2_amcl</depend>
+  <depend>nav2_map_server</depend>
+  <depend>nav2_planner</depend>
+  <depend>nav2_controller</depend>
+  <depend>nav2_behaviors</depend>
+  <depend>nav2_bt_navigator</depend>
+  <depend>nav2_waypoint_follower</depend>
+  <depend>nav2_velocity_smoother</depend>
+
+  <!-- SLAM -->
+  <depend>slam_toolbox</depend>
+
+  <!-- RTAB-Map -->
+  <depend>rtabmap_ros</depend>
+
+  <!-- Vision stéréo -->
+  <depend>stereo_image_proc</depend>
+  <depend>image_proc</depend>
+  <depend>image_transport</depend>
+  <depend>cv_bridge</depend>
+
+  <!-- Localisation / Fusion -->
+  <depend>robot_localization</depend>
+
+  <!-- Téléopération -->
+  <depend>teleop_twist_keyboard</depend>
+  <depend>teleop_twist_joy</depend>
+  <depend>joy</depend>
+  <depend>rviz2</depend>
+
+  <!-- Messages -->
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

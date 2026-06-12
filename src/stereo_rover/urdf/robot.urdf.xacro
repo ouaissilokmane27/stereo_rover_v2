@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot name="stereo_rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="use_sim" default="true"/>
+
+  <!-- ── Includes modulaires ──────────────────────────────────────────── -->
+  <xacro:include filename="$(find stereo_rover)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find stereo_rover)/urdf/macros.xacro"/>
+  <xacro:include filename="$(find stereo_rover)/urdf/base.xacro"/>
+  <xacro:include filename="$(find stereo_rover)/urdf/wheels.xacro"/>
+  <xacro:include filename="$(find stereo_rover)/urdf/stereo_camera.xacro"/>
+  <xacro:include filename="$(find stereo_rover)/urdf/sensors.xacro"/>
+  <xacro:include filename="$(find stereo_rover)/urdf/ros2_control.xacro"/>
+
+  <xacro:if value="$(arg use_sim)">
+    <xacro:include filename="$(find stereo_rover)/urdf/gazebo_plugins.xacro"/>
+  </xacro:if>
+
+</robot>

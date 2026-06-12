@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       base.xacro — Châssis + roulettes caster
+       Propriétés partagées : chassis_l/w/h/mass, caster_radius
+  ══════════════════════════════════════════════════════════════════ -->
+
+  <xacro:property name="chassis_l"     value="0.600"/>
+  <xacro:property name="chassis_w"     value="0.450"/>
+  <xacro:property name="chassis_h"     value="0.180"/>
+  <xacro:property name="chassis_mass"  value="4.500"/>
+  <xacro:property name="caster_radius" value="0.060"/>
+
+  <!-- ── base_footprint (point au sol) ─────────────────────────────── -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 ${0.0625 + chassis_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ── Châssis principal ─────────────────────────────────────────── -->
+  <link name="base_link">
+    <visual>
+      <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
+    </collision>
+    <xacro:box_inertia m="${chassis_mass}"
+                       x="${chassis_l}" y="${chassis_w}" z="${chassis_h}"/>
+  </link>
+
+  <!-- ── Plaque supérieure ─────────────────────────────────────────── -->
+  <link name="top_plate_link">
+    <visual>
+      <geometry><box size="${chassis_l*0.90} ${chassis_w*0.90} 0.006"/></geometry>
+      <material name="dark_blue"/>
+    </visual>
+    <collision>
+      <geometry><box size="${chassis_l*0.90} ${chassis_w*0.90} 0.006"/></geometry>
+    </collision>
+    <xacro:box_inertia m="0.10"
+                       x="${chassis_l*0.90}" y="${chassis_w*0.90}" z="0.006"/>
+  </link>
+  <joint name="top_plate_joint" type="fixed">
+    <parent link="base_link"/><child link="top_plate_link"/>
+    <origin xyz="0 0 ${chassis_h/2 + 0.003}"/>
+  </joint>
+
+  <!-- ── Roulette caster avant ─────────────────────────────────────── -->
+  <link name="caster_front_link">
+    <visual>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+    </collision>
+    <xacro:sphere_inertia m="0.05" r="${caster_radius}"/>
+  </link>
+  <joint name="caster_front_joint" type="fixed">
+    <parent link="base_link"/><child link="caster_front_link"/>
+    <origin xyz="${chassis_l/2 - caster_radius*2} 0 ${-chassis_h/2}"/>
+  </joint>
+
+  <!-- ── Roulette caster arrière ───────────────────────────────────── -->
+  <link name="caster_back_link">
+    <visual>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+    </collision>
+    <xacro:sphere_inertia m="0.05" r="${caster_radius}"/>
+  </link>
+  <joint name="caster_back_joint" type="fixed">
+    <parent link="base_link"/><child link="caster_back_link"/>
+    <origin xyz="${-chassis_l/2 + caster_radius*2} 0 ${-chassis_h/2}"/>
+  </joint>
+
+</robot>

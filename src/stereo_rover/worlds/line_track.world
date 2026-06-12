@@ -1,0 +1,76 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="default">
+    <!-- Eclairage -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+    
+    <!-- Sol -->
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+    
+    <!-- Piste de suivi de ligne (Yellow) -->
+    <model name="yellow_track">
+      <static>true</static>
+      <link name="track">
+        <!-- Ligne avant -->
+        <visual name="v1">
+          <pose>0 2 0.001 0 0 0</pose>
+          <geometry>
+            <box><size>4.2 0.2 0.002</size></box>
+          </geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Yellow</name>
+            </script>
+          </material>
+        </visual>
+        
+        <!-- Ligne arriere -->
+        <visual name="v2">
+          <pose>0 -2 0.001 0 0 0</pose>
+          <geometry>
+            <box><size>4.2 0.2 0.002</size></box>
+          </geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Yellow</name>
+            </script>
+          </material>
+        </visual>
+        
+        <!-- Ligne droite -->
+        <visual name="v3">
+          <pose>2 0 0.001 0 0 0</pose>
+          <geometry>
+            <box><size>0.2 4.2 0.002</size></box>
+          </geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Yellow</name>
+            </script>
+          </material>
+        </visual>
+        
+        <!-- Ligne gauche -->
+        <visual name="v4">
+          <pose>-2 0 0.001 0 0 0</pose>
+          <geometry>
+            <box><size>0.2 4.2 0.002</size></box>
+          </geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Yellow</name>
+            </script>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       stereo_camera.xacro — Support + ESP32-CAM ×2 + frame depth
+       Baseline 79.1mm — FOV 66° (1.1519 rad) — OV2640
+       Orientation depth corrigée : z-avant (convention optique ROS)
+  ══════════════════════════════════════════════════════════════════ -->
+
+  <xacro:property name="baseline"   value="0.0791"/>
+  <xacro:property name="cam_box_l"  value="0.050"/>
+  <xacro:property name="cam_box_w"  value="0.160"/>
+  <xacro:property name="cam_box_h"  value="0.045"/>
+
+  <!-- ── Tige support alu ──────────────────────────────────────────── -->
+  <link name="stereo_rod_link">
+    <visual>
+      <geometry><cylinder radius="0.008" length="0.060"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.008" length="0.060"/></geometry>
+    </collision>
+    <xacro:cyl_inertia m="0.02" r="0.008" h="0.060"/>
+  </link>
+  <joint name="stereo_rod_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="stereo_rod_link"/>
+    <origin xyz="${chassis_l/2 - 0.040} 0 ${chassis_h/2 + 0.030}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ── Boîtier stéréo ───────────────────────────────────────────── -->
+  <link name="stereo_box_link">
+    <visual>
+      <geometry><box size="${cam_box_l} ${cam_box_w} ${cam_box_h}"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <geometry><box size="${cam_box_l} ${cam_box_w} ${cam_box_h}"/></geometry>
+    </collision>
+    <xacro:box_inertia m="0.08" x="${cam_box_l}" y="${cam_box_w}" z="${cam_box_h}"/>
+  </link>
+  <joint name="stereo_box_joint" type="fixed">
+    <parent link="stereo_rod_link"/>
+    <child  link="stereo_box_link"/>
+    <origin xyz="0 0 ${0.030 + cam_box_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ── Caméra gauche (ESP32-CAM) ─────────────────────────────────── -->
+  <link name="cam_left_link">
+    <visual>
+      <geometry><box size="0.027 0.027 0.016"/></geometry>
+      <material name="green"/>
+    </visual>
+    <collision><geometry><box size="0.027 0.027 0.016"/></geometry></collision>
+    <inertial>
+      <mass value="0.010"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+  <joint name="cam_left_joint" type="fixed">
+    <parent link="stereo_box_link"/>
+    <child  link="cam_left_link"/>
+    <origin xyz="${cam_box_l/2 - 0.010} ${baseline/2} 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Frame optique gauche : convention ROS (z-avant, x-droite, y-bas) -->
+  <link name="cam_left_optical_link"/>
+  <joint name="cam_left_optical_joint" type="fixed">
+    <parent link="cam_left_link"/>
+    <child  link="cam_left_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <!-- ── Caméra droite (ESP32-CAM) ────────────────────────────────── -->
+  <link name="cam_right_link">
+    <visual>
+      <geometry><box size="0.027 0.027 0.016"/></geometry>
+      <material name="green"/>
+    </visual>
+    <collision><geometry><box size="0.027 0.027 0.016"/></geometry></collision>
+    <inertial>
+      <mass value="0.010"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+  <joint name="cam_right_joint" type="fixed">
+    <parent link="stereo_box_link"/>
+    <child  link="cam_right_link"/>
+    <origin xyz="${cam_box_l/2 - 0.010} ${-baseline/2} 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="cam_right_optical_link"/>
+  <joint name="cam_right_optical_joint" type="fixed">
+    <parent link="cam_right_link"/>
+    <child  link="cam_right_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       Frame optique profondeur (centre du système stéréo)
+       CORRECTION ORIENTATION :
+         X-robot = avant → Z-optique = avant
+         rpy="-π/2 0 -π/2" transforme correctement :
+           X_optique = -Y_robot  (droite)
+           Y_optique = -Z_robot  (bas)
+           Z_optique =  X_robot  (avant)
+  ══════════════════════════════════════════════════════════════════ -->
+  <link name="stereo_camera_optical_link"/>
+  <joint name="stereo_camera_optical_joint" type="fixed">
+    <parent link="stereo_box_link"/>
+    <child  link="stereo_camera_optical_link"/>
+    <origin xyz="${cam_box_l/2} 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+</robot>

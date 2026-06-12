@@ -1,0 +1,82 @@
+# ═══════════════════════════════════════════════════════════════
+# rtabmap_params.yaml — stereo_rover
+# V-SLAM 100% stéréovision — PAS de LiDAR
+# ═══════════════════════════════════════════════════════════════
+
+rtabmap:
+  ros__parameters:
+    use_sim_time: true
+
+    # ── Frames ──────────────────────────────────────────────
+    frame_id:      base_footprint
+    odom_frame_id: odom
+    map_frame_id:  map
+
+    # ── Sources : STÉRÉO UNIQUEMENT ─────────────────────────
+    subscribe_stereo:  true
+    subscribe_depth:   false
+    subscribe_scan:    false
+    subscribe_scan_2d: false
+    subscribe_odom:    true
+    approx_sync:       true
+    queue_size:        10
+
+    # ── TF ──────────────────────────────────────────────────
+    publish_tf:    true
+
+    # ── RTAB-Map core ────────────────────────────────────────
+    Rtabmap/DetectionRate:        "2"
+    Rtabmap/TimeThr:              "0"
+    Rtabmap/MemoryThr:            "0"
+    Rtabmap/LoopThr:              "0.11"
+
+    # ── Odométrie visuelle stéréo ────────────────────────────
+    Vis/EstimationType:   "1"
+    Vis/MaxDepth:         "8.0"
+    Vis/MinInliers:       "10"
+    Vis/InlierDistance:    "0.1"
+    Vis/FeatureType:      "9"      # GFTT/BRIEF (rapide)
+    Vis/MaxFeatures:      "600"
+    Odom/Strategy:        "0"
+    Odom/ResetCountdown:  "1"
+
+    # ── Features ─────────────────────────────────────────────
+    Kp/DetectorStrategy:  "9"      # GFTT/BRIEF
+    Kp/MaxFeatures:       "500"
+    Kp/MaxDepth:          "8.0"
+
+    # ── Registration (stéréo seul, pas ICP) ──────────────────
+    Reg/Strategy:         "0"      # Vis uniquement
+    Reg/Force3DoF:        "true"   # Robot planaire
+
+    # ── Mémoire ──────────────────────────────────────────────
+    Mem/STMSize:                "30"
+    Mem/RehearsalSimilarity:    "0.45"
+    Mem/IncrementalMemory:      "true"
+    Mem/NotLinkedNodesKept:     "false"
+
+    # ── Graph SLAM ───────────────────────────────────────────
+    RGBD/AngularUpdate:          "0.05"
+    RGBD/LinearUpdate:           "0.05"
+    RGBD/NeighborLinkRefining:   "true"
+    RGBD/ProximityBySpace:       "true"
+    RGBD/OptimizeMaxError:       "3.0"
+    RGBD/OptimizeFromGraphEnd:   "false"
+
+    # ── Grille 2D → /map pour Nav2 (depuis depth stéréo) ────
+    Grid/3D:                 "false"
+    Grid/RangeMin:           "0.20"
+    Grid/RangeMax:           "8.0"
+    Grid/FootprintRadius:    "0.22"
+    Grid/MaxObstacleHeight:  "1.5"
+    Grid/MinGroundHeight:    "-0.10"
+    Grid/MaxGroundHeight:    "0.20"
+    Grid/NormalsSegmentation: "false"
+    Grid/FromDepth:          "true"
+    Grid/Sensor:             "0"
+
+    # ── Nuage de points 3D ───────────────────────────────────
+    cloud_output_voxel_size: "0.05"
+    cloud_max_depth:         "8.0"
+    cloud_min_depth:         "0.15"
+    cloud_decimation:        "2"
