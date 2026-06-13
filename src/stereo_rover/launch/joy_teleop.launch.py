@@ -8,6 +8,7 @@ Compatible PS4 (DualShock 4) et Xbox (via xpad/xone).
 Usage :
   ros2 launch stereo_rover joy_teleop.launch.py
   ros2 launch stereo_rover joy_teleop.launch.py joy_config:=xbox
+  ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/diff_drive_controller/cmd_vel_unstamped
 """
 
 from launch import LaunchDescription

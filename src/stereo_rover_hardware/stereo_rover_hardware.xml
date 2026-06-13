@@ -1,0 +1,9 @@
+<library path="stereo_rover_hardware">
+  <class name="stereo_rover_hardware/StereoRoverSystemHardware"
+         type="stereo_rover_hardware::StereoRoverSystemHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      ROS2 Control hardware interface for Arduino over Serial.
+    </description>
+  </class>
+</library>
